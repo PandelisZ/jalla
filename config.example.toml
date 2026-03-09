@@ -1,0 +1,84 @@
+# Jalla example configuration
+#
+# This is an OSS-friendly baseline intended as a starting point.
+# Add/remove providers and models based on your deployment.
+
+[server]
+bind_addr = "0.0.0.0:8787"
+require_auth = true
+
+[store]
+backend = "memory" # "memory" or "valkey"
+# backend = "valkey"
+# url = "redis://127.0.0.1:6379"
+# ttl_secs = 3600
+# key_prefix = "jalla:resp:"
+
+[providers.openai]
+enabled = true
+base_url = "https://api.openai.com"
+api_key_env = "OPENAI_API_KEY"
+responses_path = "/v1/responses"
+chat_completions_path = "/v1/chat/completions"
+
+[providers.anthropic]
+enabled = true
+base_url = "https://api.anthropic.com"
+api_key_env = "ANTHROPIC_API_KEY"
+messages_path = "/v1/messages"
+
+[providers.gemini]
+enabled = false
+base_url = "https://generativelanguage.googleapis.com/v1beta"
+api_key_env = "GEMINI_API_KEY"
+generate_content_path = "/models/{model}:generateContent"
+
+[[model]]
+name = "gpt-4.1"
+alias = "default"
+provider = "openai"
+
+[[model]]
+name = "gpt-4.1-mini"
+alias = "fast"
+provider = "openai"
+
+[[model]]
+name = "claude-sonnet-4-6"
+alias = "reasoning"
+provider = "anthropic"
+
+# Optional compatibility model path for providers that are chat-completions native.
+[[model]]
+name = "gpt-4.1-mini"
+alias = "chat-compat"
+provider = "openai"
+chat_completions = true
+
+# Optional failover: route "default" to Anthropic if OpenAI errors.
+[[loadbalancing.rule]]
+alias = "default"
+primary = "openai"
+
+[[loadbalancing.rule.failover]]
+backend = "anthropic"
+model = "reasoning"
+on_status = [429, 500, 502, 503, 504]
+
+[[pricing.model]]
+name = "gpt-4.1"
+input_per_mtok_usd = 2.00
+cached_input_per_mtok_usd = 0.20
+output_per_mtok_usd = 8.00
+
+[[pricing.model]]
+name = "gpt-4.1-mini"
+input_per_mtok_usd = 0.40
+cached_input_per_mtok_usd = 0.04
+output_per_mtok_usd = 1.60
+
+[[pricing.model]]
+name = "claude-sonnet-4-6"
+input_per_mtok_usd = 3.00
+cached_input_per_mtok_usd = 0.30
+output_per_mtok_usd = 15.00

@@ -1,0 +1,249 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Requests/sec",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "expr": "sum by (provider) (rate(jalla_requests_total[$__rate_interval]))",
+          "legendFormat": "{{provider}}",
+          "refId": "A",
+          "datasource": "${DS_PROMETHEUS}"
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}"
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Error Rate (%)",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(jalla_requests_total{status!~\"success|ok|2..\"}[$__rate_interval])) / clamp_min(sum(rate(jalla_requests_total[$__rate_interval])), 1e-9)",
+          "legendFormat": "error rate",
+          "refId": "A",
+          "datasource": "${DS_PROMETHEUS}"
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}"
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Request Latency P50/P95 (s)",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.50, sum by (le) (rate(jalla_request_latency_seconds_bucket[$__rate_interval])))",
+          "legendFormat": "p50",
+          "refId": "A",
+          "datasource": "${DS_PROMETHEUS}"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(jalla_request_latency_seconds_bucket[$__rate_interval])))",
+          "legendFormat": "p95",
+          "refId": "B",
+          "datasource": "${DS_PROMETHEUS}"
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}"
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "TTFT P50/P95 (s)",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.50, sum by (le) (rate(jalla_ttft_seconds_bucket[$__rate_interval])))",
+          "legendFormat": "p50",
+          "refId": "A",
+          "datasource": "${DS_PROMETHEUS}"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(jalla_ttft_seconds_bucket[$__rate_interval])))",
+          "legendFormat": "p95",
+          "refId": "B",
+          "datasource": "${DS_PROMETHEUS}"
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}"
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Stream Duration P50/P95 (s)",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.50, sum by (le) (rate(jalla_stream_total_seconds_bucket[$__rate_interval])))",
+          "legendFormat": "p50",
+          "refId": "A",
+          "datasource": "${DS_PROMETHEUS}"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(jalla_stream_total_seconds_bucket[$__rate_interval])))",
+          "legendFormat": "p95",
+          "refId": "B",
+          "datasource": "${DS_PROMETHEUS}"
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}"
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Tokens/sec (latest gauge)",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 16
+      },
+      "targets": [
+        {
+          "expr": "avg by (provider, model) (jalla_tokens_per_second)",
+          "legendFormat": "{{provider}}/{{model}}",
+          "refId": "A",
+          "datasource": "${DS_PROMETHEUS}"
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}"
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Avg Output Stream Throughput per Request (tokens/sec)",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 24
+      },
+      "targets": [
+        {
+          "expr": "sum by (provider, model) (rate(jalla_output_stream_tps_sum[$__rate_interval])) / sum by (provider, model) (rate(jalla_output_stream_tps_count[$__rate_interval]))",
+          "legendFormat": "avg {{provider}}/{{model}}",
+          "refId": "A",
+          "datasource": "${DS_PROMETHEUS}"
+        },
+        {
+          "expr": "histogram_quantile(0.50, sum by (provider, model, le) (rate(jalla_output_stream_tps_bucket[$__rate_interval])))",
+          "legendFormat": "p50 {{provider}}/{{model}}",
+          "refId": "B",
+          "datasource": "${DS_PROMETHEUS}"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum by (provider, model, le) (rate(jalla_output_stream_tps_bucket[$__rate_interval])))",
+          "legendFormat": "p95 {{provider}}/{{model}}",
+          "refId": "C",
+          "datasource": "${DS_PROMETHEUS}"
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}"
+    },
+    {
+      "id": 8,
+      "type": "table",
+      "title": "Top Models by Request Rate",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 24
+      },
+      "targets": [
+        {
+          "expr": "topk(20, sum by (provider, model) (rate(jalla_requests_total[$__rate_interval])))",
+          "format": "table",
+          "instant": true,
+          "refId": "A",
+          "datasource": "${DS_PROMETHEUS}"
+        }
+      ],
+      "datasource": "${DS_PROMETHEUS}"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "style": "dark",
+  "tags": [
+    "jalla",
+    "llm",
+    "prometheus"
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "DS_PROMETHEUS",
+        "type": "datasource",
+        "label": "Prometheus Datasource",
+        "query": "prometheus",
+        "refresh": 1,
+        "current": {
+          "selected": true,
+          "text": "staging.prometheus",
+          "value": "staging.prometheus"
+        },
+        "options": [],
+        "hide": 0
+      }
+    ]
+  },
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "",
+  "title": "JallaLLM Metrics Dashboard",
+  "uid": "d9f4b6a8-6d4a-4c3e-8d5b-2a7f91e4c102",
+  "version": 1,
+  "weekStart": "",
+  "datasource": "${DS_PROMETHEUS}"
+}

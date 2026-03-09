@@ -1,0 +1,39 @@
+# Jalla local defaults.
+#
+# For production or shared deployments, copy config.example.toml and customize it.
+
+[server]
+bind_addr = "0.0.0.0:8787"
+require_auth = false
+
+[store]
+backend = "memory"
+
+[providers.openai]
+enabled = true
+base_url = "https://api.openai.com"
+api_key_env = "OPENAI_API_KEY"
+responses_path = "/v1/responses"
+chat_completions_path = "/v1/chat/completions"
+
+[providers.anthropic]
+enabled = false
+base_url = "https://api.anthropic.com"
+api_key_env = "ANTHROPIC_API_KEY"
+messages_path = "/v1/messages"
+
+[providers.gemini]
+enabled = false
+base_url = "https://generativelanguage.googleapis.com/v1beta"
+api_key_env = "GEMINI_API_KEY"
+generate_content_path = "/models/{model}:generateContent"
+
+[[model]]
+name = "gpt-5.3"
+alias = "default"
+provider = "openai"
+
+[[model]]
+name = "claude-opus-4-6"
+alias = "claude-opus"
+provider = "anthropic"
